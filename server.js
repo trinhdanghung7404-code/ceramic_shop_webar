@@ -83,7 +83,7 @@ const server = http.createServer((req, res) => {
 
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: true, backend: BACKEND_URL }));
+    res.end(JSON.stringify({ ok: true, version: '1.0.1', backend: BACKEND_URL }));
     return;
   }
 
