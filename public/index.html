@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Hữu Nhật — Trải Nghiệm 3D &amp; AR Gốm Sứ</title>
+
+  <!-- Google Fonts đồng bộ với Frontend: Newsreader & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Google Model Viewer Script -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
+  <!-- QRCode generator for desktop-to-mobile AR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Auto theme Sáng/Tối đồng bộ với Frontend (6h-18h Sáng, 18h-6h Tối) -->
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('ceramic_theme_mode');
+        var stored = localStorage.getItem('ceramic_theme');
+        var theme = 'dark';
+        if (mode === 'manual' && (stored === 'light' || stored === 'dark')) {
+          theme = stored;
+        } else {
+          var hour = new Date().getHours();
+          theme = (hour >= 6 && hour < 18) ? 'light' : 'dark';
+        }
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Top Header -->
+    <header class="navbar">
+      <div class="logo">
+        <div class="brand-text">
+          <h1>Hữu Nhật</h1>
+          <span class="brand-sub">Gốm Sứ Nghệ Thuật • Không Gian AR</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <span class="badge">3D &amp; AR</span>
+        <button id="theme-toggle-btn" class="theme-btn" type="button" title="Đổi giao diện Sáng / Tối">Sáng / Tối</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+
+      <!-- 3D & AR Viewer Area -->
+      <div class="viewer-wrapper">
+        <model-viewer
+          id="main-viewer"
+          alt="Tác phẩm Gốm Sứ Nghệ Thuật Hữu Nhật"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-placement="floor"
+          ar-scale="fixed"
+          camera-controls
+          touch-action="pan-y"
+          auto-rotate
+          rotation-per-second="12deg"
+          shadow-intensity="1.2"
+          shadow-softness="0.6"
+          exposure="1.0"
+          environment-image="neutral"
+        >
+          <!-- AR Button overlay inside viewer -->
+          <button slot="ar-button" id="ar-launch-btn" class="ar-btn">
+            <span>Xem trong phòng thực tế (AR)</span>
+          </button>
+
+          <!-- Loading indicator -->
+          <div slot="poster" class="loading-state">
+            <div class="spinner"></div>
+            <p id="viewer-poster-text">Đang tải mô hình 3D...</p>
+          </div>
+        </model-viewer>
+
+        <!-- Quick View Controls Floating Bar -->
+        <div class="quick-views">
+          <button data-orbit="0deg 75deg 105%" title="Mặt trước">Mặt trước</button>
+          <button data-orbit="90deg 75deg 105%" title="Cạnh bên">Cạnh bên</button>
+          <button data-orbit="0deg 20deg 105%" title="Từ trên xuống">Từ trên</button>
+          <button data-orbit="auto auto auto" title="Mặc định">Mặc định</button>
+        </div>
+      </div>
+
+      <!-- Control Sidebar -->
+      <aside class="sidebar">
+
+        <!-- Section: Thông tin sản phẩm từ API / URL -->
+        <div class="panel-card" id="product-info-card">
+          <h3>Thông tin tác phẩm</h3>
+          <div class="inspector-card">
+            <div class="inspector-row">
+              <span class="ins-title">Tác phẩm</span>
+              <strong id="product-api-name" class="ins-value-strong">Chưa chọn sản phẩm</strong>
+            </div>
+            <div class="inspector-row">
+              <span class="ins-title">Kích thước thực</span>
+              <span id="product-api-dims" class="status-pill safe">--</span>
+            </div>
+            <div class="inspector-row">
+              <span class="ins-title">Chế độ đặt AR</span>
+              <span id="product-api-placement" class="status-pill high">Mặt sàn / Bàn</span>
+            </div>
+            <div class="inspector-row">
+              <span class="ins-title">Kích thước AR (m)</span>
+              <strong id="badge-dims-display" class="ins-value-accent">--</strong>
+            </div>
+            <div id="product-api-status" class="warning-alert-text" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Section: Quét mã QR (tự ẩn trên điện thoại) -->
+        <div class="panel-card qr-card" id="qr-panel-card">
+          <h3>Mở trên điện thoại</h3>
+          <p class="qr-desc">Dùng camera điện thoại quét mã QR bên dưới để chiếu thử tác phẩm vào không gian thực:</p>
+          <div id="qrcode-box"></div>
+          <div class="lan-url-box">
+            <code id="lan-url-text">Đang lấy link...</code>
+            <button id="copy-url-btn" type="button" title="Sao chép link">Copy</button>
+          </div>
+        </div>
+
+      </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Hữu Nhật • Gốm Sứ Nghệ Thuật Bát Tràng — WebAR Android (ARCore) &amp; iOS (Quick Look)</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
