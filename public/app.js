@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Product API info card
   const productApiName = document.getElementById('product-api-name');
   const productApiDims = document.getElementById('product-api-dims');
-  const productApiPlacement = document.getElementById('product-api-placement');
   const productApiStatus = document.getElementById('product-api-status');
   const badgeDimsDisplay = document.getElementById('badge-dims-display');
 
@@ -121,7 +120,6 @@ document.addEventListener('DOMContentLoaded', () => {
         productApiDims.textContent = dims
           ? `Cao ${dims.height}cm × Rộng ${dims.width}cm`
           : 'Chưa khai báo';
-        productApiPlacement.textContent = placement === 'wall' ? 'Treo tường (Wall)' : 'Mặt sàn / Bàn (Floor)';
 
         if (product.glbUrl) {
           showProductStatus('');
@@ -157,7 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       productApiName.textContent = title;
       productApiDims.textContent = dims ? `Cao ${dims.height}cm × Rộng ${dims.width}cm` : 'Mặc định 1:1';
-      productApiPlacement.textContent = placement === 'wall' ? 'Treo tường (Wall)' : 'Mặt sàn / Bàn (Floor)';
       showProductStatus('');
 
       loadModelIntoViewer({
