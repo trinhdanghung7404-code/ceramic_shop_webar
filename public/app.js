@@ -83,6 +83,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (glbUrl) {
       viewer.src = glbUrl;
+      if (/\.glb(\?.*)?$/i.test(glbUrl)) {
+        const usdzUrl = glbUrl.replace(/\.glb(\?.*)?$/i, '.usdz$1');
+        fetch(usdzUrl, { method: 'HEAD' })
+          .then((res) => {
+            if (res.ok && viewer.src === glbUrl) {
+              viewer.setAttribute('ios-src', usdzUrl);
+            }
+          })
+          .catch(() => {});
+      }
     }
 
     if (name) {
